@@ -1,13 +1,16 @@
 package com.example.a2hw_3;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
 public class MainActivity extends AppCompatActivity {
 
+    private ImageButton setting;
     private TextView resultTextView;
     private String currentInput = "";
     private String previousInput = "";
@@ -39,6 +42,9 @@ public class MainActivity extends AppCompatActivity {
         Button buttonPercent = findViewById(R.id.buttonPercent);
         Button buttonDot = findViewById(R.id.buttonDot);
 
+        setting = findViewById(R.id.setting);
+        setting.setVisibility(View.GONE);
+
         button1.setOnClickListener(v -> appendToInput("1"));
         button2.setOnClickListener(v -> appendToInput("2"));
         button3.setOnClickListener(v -> appendToInput("3"));
@@ -53,11 +59,22 @@ public class MainActivity extends AppCompatActivity {
         buttonMinus.setOnClickListener(v -> setOperation("-"));
         buttonMultiply.setOnClickListener(v -> setOperation("×"));
         buttonDivision.setOnClickListener(v -> setOperation("÷"));
-        buttonEquals.setOnClickListener(v -> calculateResult());
+        buttonEquals.setOnClickListener(v -> {
+            setting.setVisibility(View.VISIBLE);
+            calculateResult(); // просто вычисляем, не возвращаем
+        });
         buttonAC.setOnClickListener(v -> clear());
         buttonPlusMinus.setOnClickListener(v -> plusNaMinus());
         buttonPercent.setOnClickListener(v -> calculatePercent());
         buttonDot.setOnClickListener(v -> dot());
+
+        // 🟢 Открываем второе активити только при нажатии на кнопку setting
+        setting.setOnClickListener(v -> {
+            String result = resultTextView.getText().toString(); // берём текст прямо из поля результата
+            Intent intent = new Intent(MainActivity.this, MainActivity2.class);
+            intent.putExtra("result", result);
+            startActivity(intent);
+        });
     }
 
     private void appendToInput(String value) {
@@ -73,6 +90,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    // 🧮 метод теперь возвращает строку результата
     private void calculateResult() {
         if (!previousInput.isEmpty() && !currentInput.isEmpty()) {
             double num1 = Double.parseDouble(previousInput);
@@ -90,9 +108,7 @@ public class MainActivity extends AppCompatActivity {
                     result = num1 * num2;
                     break;
                 case "÷":
-                    if (num2 != 0) {
-                        result = num1 / num2;
-                    }
+                    if (num2 != 0) result = num1 / num2;
                     break;
             }
 
@@ -103,12 +119,12 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-
     private void clear() {
         currentInput = "";
         previousInput = "";
         currentOperation = "";
         resultTextView.setText("0");
+        setting.setVisibility(View.GONE); // прячем кнопку при очистке
     }
 
     private void plusNaMinus() {
